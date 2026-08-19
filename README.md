@@ -1,6 +1,6 @@
-# FleetPilot — Vulnerable Lab App
+# APISEC-LAB — Vulnerable Lab App
 
-FleetPilot is a fictional fleet & logistics SaaS built specifically for
+APISEC LAB is a fictional fleet & logistics SaaS built specifically for
 practicing web and API penetration testing against. It's a Node.js/
 Express app with a real SQLite database, JWT + legacy cookie-session
 auth, file uploads, a partner-integration API, an admin panel, and a
