@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>FleetPilot — Sign in</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f8fafc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+  .card { background: white; padding: 32px; border-radius: 10px; width: 340px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  h1 { font-size: 20px; margin-bottom: 4px; color: #0f172a; }
+  p.sub { color: #64748b; font-size: 13px; margin-top: 0; margin-bottom: 20px; }
+  input { width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 14px; }
+  button { width: 100%; padding: 10px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .msg { font-size: 13px; margin-bottom: 12px; }
+  .msg.error { color: #dc2626; }
+  .toggle { text-align: center; margin-top: 12px; font-size: 13px; color: #64748b; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>FleetPilot</h1>
+    <p class="sub" id="modeLabel">Sign in to your account</p>
+    <div id="msg"></div>
+    <form id="authForm">
+      <input type="text" id="fullName" placeholder="Full name" style="display:none;">
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit" id="submitBtn">Sign in</button>
+    </form>
+    <div class="toggle" id="toggleMode">Need an account? Register</div>
+  </div>
+
+<script>
+  let mode = 'login';
+  const form = document.getElementById('authForm');
+  const toggle = document.getElementById('toggleMode');
+  const fullNameInput = document.getElementById('fullName');
+  const modeLabel = document.getElementById('modeLabel');
+  const submitBtn = document.getElementById('submitBtn');
+  const msg = document.getElementById('msg');
+
+  toggle.onclick = () => {
+    mode = mode === 'login' ? 'register' : 'login';
+    fullNameInput.style.display = mode === 'register' ? 'block' : 'none';
+    modeLabel.textContent = mode === 'register' ? 'Create your account' : 'Sign in to your account';
+    submitBtn.textContent = mode === 'register' ? 'Register' : 'Sign in';
+    toggle.textContent = mode === 'register' ? 'Already have an account? Sign in' : 'Need an account? Register';
+  };
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    msg.innerHTML = '';
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const fullName = fullNameInput.value;
+
+    const url = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
+    const body = mode === 'login' ? { email, password } : { email, password, fullName };
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.innerHTML = '<div class="msg error">' + (data.error || 'Something went wrong') + '</div>';
+        return;
+      }
+      // VULN (frontend): JWT stored in localStorage, readable by any
+      // JS running on this origin — including an injected XSS
+      // payload. httpOnly cookies would not have this exposure.
+      localStorage.setItem('fp_token', data.token);
+      localStorage.setItem('fp_user', JSON.stringify(data.user));
+
+      // VULN: open-redirect-adjacent — honors a `next` param from the
+      // URL with no validation, same pattern as /auth/login?redirect=
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get('next');
+      window.location.href = next || '/dashboard.html';
+    } catch (err) {
+      msg.innerHTML = '<div class="msg error">Network error</div>';
+    }
+  };
+</script>
+</body>
+</html>

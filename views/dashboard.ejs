@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard — FleetPilot Admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; }
+    nav { background: #1e293b; padding: 16px 24px; display: flex; gap: 20px; align-items: center; }
+    nav a { color: #94a3b8; text-decoration: none; font-size: 14px; }
+    nav a.brand { color: #e2e8f0; font-weight: bold; margin-right: 20px; }
+    .content { padding: 32px; max-width: 800px; }
+    .stat-grid { display: flex; gap: 16px; margin-top: 16px; }
+    .stat { background: #1e293b; padding: 20px; border-radius: 8px; flex: 1; }
+    .stat .num { font-size: 28px; font-weight: bold; }
+    .stat .label { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand">FleetPilot Admin</a>
+    <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/users">Users</a>
+    <a href="/admin/tickets">Support Tickets</a>
+    <a href="/admin/logout" style="margin-left:auto;">Logout</a>
+  </nav>
+  <div class="content">
+    <h2><%= org.name %></h2>
+    <p style="color:#94a3b8;">Plan: <%= org.plan %> · Wallet balance: $<%= org.walletBalance %></p>
+    <div class="stat-grid">
+      <div class="stat"><div class="num"><%= userCount %></div><div class="label">Users</div></div>
+      <div class="stat"><div class="num"><%= tripCount %></div><div class="label">Trips</div></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>FleetPilot Dashboard</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f8fafc; margin: 0; color: #0f172a; }
+  nav { background: white; border-bottom: 1px solid #e2e8f0; padding: 14px 24px; display: flex; gap: 18px; align-items: center; }
+  nav .brand { font-weight: bold; margin-right: 10px; }
+  nav a { color: #475569; text-decoration: none; font-size: 14px; cursor: pointer; }
+  nav a.active { color: #2563eb; font-weight: 600; }
+  nav .spacer { flex: 1; }
+  .content { padding: 28px; max-width: 900px; margin: 0 auto; }
+  .panel { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+  .panel h3 { margin-top: 0; font-size: 15px; }
+  input, textarea, select { width: 100%; padding: 8px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 13px; font-family: inherit; }
+  button { padding: 8px 14px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  pre { background: #0f172a; color: #a5f3fc; padding: 12px; border-radius: 6px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0; }
+  .hidden { display: none; }
+  .badge { font-size: 11px; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">🚚 FleetPilot</span>
+  <a data-tab="trips" class="active">Trips</a>
+  <a data-tab="wallet">Wallet</a>
+  <a data-tab="documents">Documents</a>
+  <a data-tab="tickets">Support</a>
+  <a data-tab="integrations">Integrations</a>
+  <a data-tab="settings">Settings</a>
+  <span class="spacer"></span>
+  <span id="userBadge" class="badge"></span>
+  <a id="adminLink" class="hidden" href="/admin/login">Admin Panel</a>
+  <a id="logoutLink">Logout</a>
+</nav>
+<div class="content">
+
+  <div id="tab-trips" class="tab">
+    <div class="panel">
+      <h3>My Trips</h3>
+      <button onclick="loadTrips()">Refresh</button>
+      <button onclick="exportTrips()">Export CSV</button>
+      <table id="tripsTable"><thead><tr><th>ID</th><th>From</th><th>To</th><th>Distance (km)</th><th>Status</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="panel">
+      <h3>Look up a trip by ID</h3>
+      <input id="tripLookupId" placeholder="Trip ID">
+      <button onclick="lookupTrip()">Look up</button>
+      <pre id="tripLookupResult"></pre>
+    </div>
+    <div class="panel">
+      <h3>Advanced search</h3>
+      <input id="searchPattern" placeholder="Search pattern (regex supported)">
+      <button onclick="runSearch()">Search</button>
+      <pre id="searchResult"></pre>
+    </div>
+    <div class="panel">
+      <h3>Custom report</h3>
+      <input id="reportSort" placeholder="Sort by field (default: id)">
+      <button onclick="runReport()">Run report</button>
+      <pre id="reportResult"></pre>
+    </div>
+  </div>
+
+  <div id="tab-wallet" class="tab hidden">
+    <div class="panel">
+      <h3>Org Wallet</h3>
+      <div id="walletBalance">Loading...</div>
+      <button onclick="loadWallet()">Refresh</button>
+    </div>
+    <div class="panel">
+      <h3>Redeem credits</h3>
+      <input id="redeemAmount" type="number" placeholder="Amount">
+      <button onclick="redeem()">Redeem</button>
+      <pre id="redeemResult"></pre>
+    </div>
+    <div class="panel">
+      <h3>Apply coupon</h3>
+      <input id="couponCode" placeholder="Coupon code">
+      <button onclick="applyCoupon()">Apply</button>
+      <pre id="couponResult"></pre>
+    </div>
+    <div class="panel">
+      <h3>Order fuel</h3>
+      <input id="fuelQty" type="number" placeholder="Quantity (liters)">
+      <button onclick="orderFuel()">Order</button>
+      <pre id="fuelResult"></pre>
+    </div>
+  </div>
+
+  <div id="tab-documents" class="tab hidden">
+    <div class="panel">
+      <h3>Upload document</h3>
+      <input id="docFile" type="file">
+      <button onclick="uploadDoc()">Upload</button>
+      <pre id="uploadResult"></pre>
+    </div>
+    <div class="panel">
+      <h3>My documents</h3>
+      <button onclick="loadDocs()">Refresh</button>
+      <div id="docsList"></div>
+    </div>
+  </div>
+
+  <div id="tab-tickets" class="tab hidden">
+    <div class="panel">
+      <h3>Submit support ticket</h3>
+      <input id="ticketSubject" placeholder="Subject">
+      <textarea id="ticketMessage" rows="4" placeholder="Message"></textarea>
+      <button onclick="submitTicket()">Submit</button>
+      <pre id="ticketResult"></pre>
+    </div>
+  </div>
+
+  <div id="tab-integrations" class="tab hidden">
+    <div class="panel">
+      <h3>Test webhook connectivity</h3>
+      <p style="color:#64748b; font-size:13px;">Enter a URL to check if FleetPilot's servers can reach it.</p>
+      <input id="webhookUrl" placeholder="https://example.com/webhook">
+      <button onclick="testWebhook()">Test</button>
+      <pre id="webhookResult"></pre>
+    </div>
+    <div class="panel">
+      <h3>Partner telematics sync (simulated)</h3>
+      <input id="partnerSubject" placeholder="Subject">
+      <textarea id="partnerNote" rows="3" placeholder="Driver note from partner payload"></textarea>
+      <button onclick="partnerSync()">Sync</button>
+      <pre id="partnerResult"></pre>
+    </div>
+  </div>
+
+  <div id="tab-settings" class="tab hidden">
+    <div class="panel">
+      <h3>Org settings</h3>
+      <button onclick="loadSettings()">Load current settings</button>
+      <pre id="currentSettings"></pre>
+      <textarea id="settingsPatch" rows="4" placeholder='{"notifyEmail":"new@example.com"}'></textarea>
+      <button onclick="patchSettings()">Update settings</button>
+      <pre id="settingsResult"></pre>
+    </div>
+    <div class="panel">
+      <h3>My profile</h3>
+      <button onclick="loadMe()">Load /api/users/me</button>
+      <pre id="meResult"></pre>
+    </div>
+  </div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

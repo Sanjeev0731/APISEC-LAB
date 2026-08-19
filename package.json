@@ -1,0 +1,23 @@
+{
+  "name": "fleetpilot-lab",
+  "version": "1.0.0",
+  "description": "FleetPilot — a deliberately vulnerable fleet/logistics SaaS API + web app, for authorized personal pentest practice only.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node data/seed.js",
+    "internal": "node internal/internal-service.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "body-parser": "^1.20.2",
+    "cookie-session": "^2.1.0",
+    "cors": "^2.8.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "node-fetch": "^2.7.0",
+    "uuid": "^9.0.1"
+  }
+}

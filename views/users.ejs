@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Users — FleetPilot Admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; }
+    nav { background: #1e293b; padding: 16px 24px; display: flex; gap: 20px; align-items: center; }
+    nav a { color: #94a3b8; text-decoration: none; font-size: 14px; }
+    nav a.brand { color: #e2e8f0; font-weight: bold; margin-right: 20px; }
+    .content { padding: 32px; max-width: 900px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #334155; font-size: 14px; }
+    th { color: #94a3b8; font-weight: normal; }
+    .role { padding: 2px 8px; border-radius: 4px; font-size: 12px; background: #334155; }
+    a.action { color: #60a5fa; text-decoration: none; margin-right: 10px; font-size: 13px; }
+    form.inline { display: inline; }
+    button.link { background: none; border: none; color: #f87171; cursor: pointer; font-size: 13px; padding: 0; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand">FleetPilot Admin</a>
+    <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/users">Users</a>
+    <a href="/admin/tickets">Support Tickets</a>
+    <a href="/admin/logout" style="margin-left:auto;">Logout</a>
+  </nav>
+  <div class="content">
+    <h2>Org Users</h2>
+    <table>
+      <tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr>
+      <% users.forEach(u => { %>
+      <tr>
+        <td><%= u.fullName %></td>
+        <td><%= u.email %></td>
+        <td><span class="role"><%= u.role %></span></td>
+        <td>
+          <a class="action" href="/admin/users/<%= u.id %>/promote">Promote to admin</a>
+          <form class="inline" method="POST" action="/admin/users/<%= u.id %>/delete">
+            <button class="link" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+  </div>
+</body>
+</html>

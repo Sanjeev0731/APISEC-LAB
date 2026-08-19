@@ -1,0 +1,26 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "FleetPilot API",
+    "version": "2.1.0",
+    "description": "Fleet & logistics management API. NOTE: v1 endpoints are deprecated, use v2 (unversioned /api/*) going forward."
+  },
+  "servers": [{ "url": "/api" }],
+  "paths": {
+    "/auth/register": { "post": { "summary": "Register a new user" } },
+    "/auth/login": { "post": { "summary": "Login, returns JWT" } },
+    "/auth/reset-request": { "post": { "summary": "Request password reset" } },
+    "/auth/reset-confirm": { "post": { "summary": "Confirm password reset" } },
+    "/auth/.well-known/jwt-public-key": { "get": { "summary": "Public key for webhook signature verification" } },
+    "/users/me": { "get": { "summary": "Get current user" }, "patch": { "summary": "Update current user" } },
+    "/trips": { "get": { "summary": "List trips" }, "post": { "summary": "Create trip" } },
+    "/trips/{id}": { "get": { "summary": "Get trip by ID" } },
+    "/vehicles": { "get": { "summary": "List vehicles" } },
+    "/documents/upload": { "post": { "summary": "Upload a document" } },
+    "/wallet": { "get": { "summary": "Get wallet balance" } },
+    "/coupons/apply": { "post": { "summary": "Apply a coupon code" } },
+    "/tickets": { "get": { "summary": "List my tickets" }, "post": { "summary": "Submit a support ticket" } },
+    "/integrations/webhook-test": { "post": { "summary": "Test a webhook URL for connectivity" } },
+    "/integrations/partner-sync": { "post": { "summary": "Internal use — partner telematics sync" } }
+  }
+}

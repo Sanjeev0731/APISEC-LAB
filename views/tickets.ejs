@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Support Tickets — FleetPilot Admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; }
+    nav { background: #1e293b; padding: 16px 24px; display: flex; gap: 20px; align-items: center; }
+    nav a { color: #94a3b8; text-decoration: none; font-size: 14px; }
+    nav a.brand { color: #e2e8f0; font-weight: bold; margin-right: 20px; }
+    .content { padding: 32px; max-width: 800px; }
+    .ticket { background: #1e293b; padding: 16px 20px; border-radius: 8px; margin-bottom: 12px; }
+    .ticket h4 { margin: 0 0 8px 0; }
+    .ticket .meta { color: #64748b; font-size: 12px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand">FleetPilot Admin</a>
+    <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/users">Users</a>
+    <a href="/admin/tickets">Support Tickets</a>
+    <a href="/admin/logout" style="margin-left:auto;">Logout</a>
+  </nav>
+  <div class="content">
+    <h2>Support Tickets</h2>
+    <!--
+      VULN: stored XSS. `ticket.message` is rendered with EJS's
+      unescaped output tag (<%- %> instead of <%= %>), so any HTML/JS
+      in a ticket message — whether typed directly into the support
+      form, or ingested from the "partner-sync" integration endpoint —
+      executes in the admin's browser, in the admin's session, with
+      the admin's cookies. This is the payoff endpoint for both the
+      support-form stored XSS and the unsafe-API-consumption chain.
+    -->
+    <% tickets.forEach(t => { %>
+    <div class="ticket">
+      <h4><%= t.subject %></h4>
+      <div class="meta">Ticket #<%= t.id %> · Org <%= t.orgId %> · User <%= t.userId %></div>
+      <div class="body"><%- t.message %></div>
+    </div>
+    <% }) %>
+  </div>
+</body>
+</html>
