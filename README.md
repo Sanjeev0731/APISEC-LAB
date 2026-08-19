@@ -1,4 +1,4 @@
-# APISEC-LAB — Vulnerable Lab App
+# APISEC-LAB — Vulnerable App
 
 APISEC LAB is a fictional fleet & logistics SaaS built specifically for
 practicing web and API penetration testing against. It's a Node.js/
