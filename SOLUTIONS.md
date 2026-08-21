@@ -160,24 +160,7 @@ curl -X POST http://localhost:4000/api/integrations/webhook-test \
 
 ---
 
-## 10. Prototype pollution in org settings
-**Endpoint:** `PATCH /api/settings`
-**CWE:** CWE-1321 (Improperly Controlled Modification of Object Prototype Attributes)
-
-The hand-rolled `deepMerge()` in `routes/settings.js` never blocks
-`__proto__`/`constructor`/`prototype` as keys:
-```bash
-curl -X PATCH http://localhost:4000/api/settings -H "Authorization: Bearer <org_admin token>" \
-  -H "Content-Type: application/json" -d '{"__proto__":{"maintenanceBypass":true}}'
-```
-Then hit the completely unrelated `GET /api/system/status` — it reads
-a loose truthy check on a fresh plain object and will now report the
-bypass flag as set, demonstrating how far the blast radius of a single
-prototype-pollution bug can travel through a codebase.
-
----
-
-## 11. Stored XSS — support tickets → admin panel
+## 10. Stored XSS — support tickets → admin panel
 **Entry point:** `POST /api/tickets` (or `POST /api/integrations/partner-sync`)
 **Payoff:** `GET /admin/tickets`
 **CWE:** CWE-79 (Stored XSS)
@@ -207,7 +190,7 @@ identical.
 
 ---
 
-## 12. File upload bypass — stored XSS via SVG
+## 11. File upload bypass — stored XSS via SVG
 **Endpoint:** `POST /api/documents/upload`
 **CWE:** CWE-434 (Unrestricted Upload of File with Dangerous Type)
 
@@ -235,7 +218,7 @@ org and user IDs.
 
 ---
 
-## 13. CSRF on the legacy admin panel
+## 12. CSRF on the legacy admin panel
 **Endpoints:** `GET /admin/users/:id/promote`, `POST /admin/users/:id/delete`
 **CWE:** CWE-352 (Cross-Site Request Forgery)
 
@@ -256,7 +239,7 @@ that doesn't even require getting the victim to a separate page.
 
 ---
 
-## 14. Security misconfiguration grab-bag
+## 13. Security misconfiguration grab-bag
 **CWE:** CWE-16 (Configuration)
 
 - **CORS**: `cors()` reflects any `Origin` with `credentials: true` —
@@ -276,7 +259,7 @@ that doesn't even require getting the victim to a separate page.
 
 ---
 
-## 15. Improper inventory management — shadow v1 endpoint
+## 14. Improper inventory management — shadow v1 endpoint
 **Endpoint:** `GET /api/v1/users/all`
 **CWE:** CWE-1059 (Insufficient Technical Documentation) — commonly
 mapped in practice to OWASP API9
@@ -295,7 +278,7 @@ directory/endpoint fuzzing — this is exactly the kind of thing your
 
 ---
 
-## 16. Business logic — coupon stacking
+## 15. Business logic — coupon stacking
 **Endpoint:** `POST /api/coupons/apply`
 **CWE:** CWE-841 (Improper Enforcement of Behavioral Workflow)
 
@@ -309,7 +292,7 @@ Balance compounds every time.
 
 ---
 
-## 17. Business logic — negative-quantity fuel order
+## 16. Business logic — negative-quantity fuel order
 **Endpoint:** `POST /api/fuel-orders`
 **CWE:** CWE-20 (Improper Input Validation) / CWE-1284 (Improper Validation of Specified Quantity in Input)
 
@@ -323,7 +306,7 @@ curl -X POST http://localhost:4000/api/fuel-orders -H "Authorization: Bearer <to
 
 ---
 
-## 18. Race condition — wallet redemption double-spend
+## 17. Race condition — wallet redemption double-spend
 **Endpoint:** `POST /api/wallet/redeem`
 **CWE:** CWE-362 (Race Condition / TOCTOU)
 
@@ -339,7 +322,7 @@ goes to -$500.
 
 ---
 
-## 19. Unrestricted resource consumption
+## 18. Unrestricted resource consumption
 **Endpoints:** `GET /api/trips/export/csv`, `GET /api/search/trips?pattern=`
 **CWE:** CWE-770 (Allocation of Resources Without Limits)
 
@@ -353,7 +336,7 @@ goes to -$500.
 
 ---
 
-## 20. Open redirect
+## 19. Open redirect
 **Endpoint:** `GET /auth/login?redirect=<url>`
 **CWE:** CWE-601 (URL Redirection to Untrusted Site)
 
@@ -367,7 +350,7 @@ bounces the victim somewhere else.
 
 ---
 
-## 21. Frontend: JWT in localStorage + client-side-only role gating
+## 20. Frontend: JWT in localStorage + client-side-only role gating
 **File:** `public/app.js`
 **CWE:** CWE-522 (Insufficiently Protected Credentials) for the storage
 choice; the role gating isn't a CWE on its own (it's not broken *auth*,
